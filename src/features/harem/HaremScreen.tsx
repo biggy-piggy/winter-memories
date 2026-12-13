@@ -1,27 +1,62 @@
-import React, { useLayoutEffect, useState } from 'react'
+import React, { memo, useState } from 'react'
 import { useWindowDimensions } from 'react-native'
-import { ArrowLeft, ArrowRight, Heart, LayoutGrid, List, Split } from 'lucide-react'
+import { ArrowRight, Heart, LayoutGrid, List, Split } from 'lucide-react'
 import {
-  collectionDefaults,
   pickDefaults,
   type Catalog,
+  type CollectionFilter,
+  type Decision,
   type Id,
-  type Snapshot,
 } from '../../contracts/model'
 import { currentEntry, selectCollection, titleFor } from '../../domain/selection'
 import { useCollection } from '../../session/collection'
 import { dispatch, useSession } from '../../session/store'
-import { Button, layoutFor, Portrait, roomIcons, roomLabels, RoomTile, SectionTitle } from '../../ui'
+import { Button, layoutFor, Portrait, roomIcons, roomLabels, RoomTile } from '../../ui'
 import { sessionFor } from '../pick/config'
 import { ExportButton } from '../export/ExportButton'
 import { HeroDetail } from './HeroDetail'
-import './collection.css'
+import { CollectionHeading, CollectionFilters, type CollectionProps } from './CollectionFilters'
 
-type Props = { catalog: Catalog; snapshot: Snapshot; onPick: () => void }
+type Props = CollectionProps & { onPick: () => void }
 
-export function HaremScreen({ catalog, snapshot, onPick }: Props) {
-  const { filter, setFilter } = useCollection()
-  useLayoutEffect(() => setFilter(collectionDefaults()), [setFilter])
+type TileProps = { catalog: Catalog; decision: Decision; onOpen: (id: Id) => void }
+
+const HeroTile = memo(function HeroTile({ catalog, decision, onOpen }: TileProps) {
+  if (decision.status !== 'kept') return null
+  const { hero, editions } = currentEntry(catalog, decision.entry)
+  const name = hero.ru || hero.en
+  const title = editions.length ? titleFor(catalog, editions[0]) : ''
+  const room = roomLabels[decision.room]
+  const Icon = roomIcons[decision.room]
+  return (
+    <button
+      className="collection-hero"
+      data-testid="collection-hero"
+      data-id={hero.id}
+      aria-label={name}
+      aria-description={[title, room, ...decision.tags].filter(Boolean).join(' · ')}
+      aria-haspopup="dialog"
+      onClick={() => onOpen(hero.id)}
+    >
+      <span className="collection-portrait">
+        <Portrait name={name} uri={hero.portrait} />
+        <span className="collection-badge" title={room}>
+          <Icon size={16} aria-hidden />
+        </span>
+      </span>
+      <span className="collection-caption">
+        <strong>{name}</strong>
+        {title && <span>{title}</span>}
+        {decision.tags.length > 0 && (
+          <span className="collection-tags">{decision.tags.map((t) => '#' + t).join(' ')}</span>
+        )}
+      </span>
+    </button>
+  )
+})
+
+export function HaremScreen({ catalog, snapshot, filter, onPick }: Props) {
+  const setFilter = useCollection((s) => s.setFilter)
   const compact = layoutFor(useWindowDimensions().width) === 'phone'
   const busy = useSession((s) => s.busy)
   const [grid, setGrid] = useState(true)
@@ -37,15 +72,9 @@ export function HaremScreen({ catalog, snapshot, onPick }: Props) {
     await dispatch({ type: 'start', session })
     if (useSession.getState().snapshot.session === session) onPick()
   }
-  const whole = () => setFilter({ ...filter, scope: null, rooms: [] })
   return (
     <div className="page wm-collection">
-      <header className="row between">
-        <SectionTitle>Гарем</SectionTitle>
-        <strong className="collection-count" role="status">
-          {selection.ids.length} из {selection.total}
-        </strong>
-      </header>
+      <CollectionHeading title="Гарем" selection={selection} />
       <div className="collection-layout">
         <aside className="collection-sidebar">
           <div className="collection-rooms" role="group" aria-label="Комнаты">
@@ -62,15 +91,32 @@ export function HaremScreen({ catalog, snapshot, onPick }: Props) {
               />
             ))}
           </div>
-          <Button icon={Split} label="Распределить" disabled={busy || !counts.crush} onPress={sort} />
+          <div className="collection-actions">
+            <Button
+              icon={Split}
+              label="Распределить"
+              disabled={busy || !counts.crush}
+              onPress={sort}
+              style={{ paddingHorizontal: 10 }}
+            />
+            <ExportButton selection={selection} />
+          </div>
+          <CollectionFilters catalog={catalog} snapshot={snapshot} filter={filter} />
         </aside>
         <section className="collection-results">
           <div className="row between">
-            {filter.scope ? (
-              <Button variant="ghost" icon={ArrowLeft} label="Весь гарем" onPress={whole} />
-            ) : (
-              <h2>Все герои</h2>
-            )}
+            <select
+              className="collection-order"
+              aria-label="Сортировка"
+              value={filter.order}
+              onChange={(e) =>
+                setFilter({ ...filter, order: e.target.value as CollectionFilter['order'] })
+              }
+            >
+              <option value="newest">Сначала новые</option>
+              <option value="name">По имени</option>
+              <option value="title">По тайтлу</option>
+            </select>
             <div className="collection-view" role="group" aria-label="Вид">
               <button aria-pressed={grid} aria-label="Сетка" onClick={() => setGrid(true)}>
                 <LayoutGrid aria-hidden size={19} />
@@ -82,38 +128,19 @@ export function HaremScreen({ catalog, snapshot, onPick }: Props) {
           </div>
           {selection.ids.length ? (
             <div className={grid ? 'collection-grid' : 'collection-list'}>
-              {selection.ids.map((id) => {
-                const d = snapshot.decisions[id]
-                if (d.status !== 'kept') return null
-                const { hero, editions } = currentEntry(catalog, d.entry)
-                const name = hero.ru || hero.en
-                const Icon = roomIcons[d.room]
-                return (
-                  <button
-                    key={id}
-                    className="collection-hero"
-                    data-testid="collection-hero"
-                    data-id={id}
-                    aria-label={name}
-                    aria-haspopup="dialog"
-                    onClick={() => setOpened(id)}
-                  >
-                    <span className="collection-portrait">
-                      <Portrait name={name} uri={hero.portrait} />
-                      <span className="collection-badge" title={roomLabels[d.room]}>
-                        <Icon size={16} aria-hidden />
-                      </span>
-                    </span>
-                    <span className="collection-caption">
-                      <strong>{name}</strong>
-                      {editions.length > 0 && <span>{titleFor(catalog, editions[0])}</span>}
-                      {d.tags.length > 0 && (
-                        <span className="collection-tags">{d.tags.map((t) => '#' + t).join(' ')}</span>
-                      )}
-                    </span>
-                  </button>
-                )
-              })}
+              {selection.ids.map((id) => (
+                <HeroTile
+                  key={id}
+                  catalog={catalog}
+                  decision={snapshot.decisions[id]}
+                  onOpen={setOpened}
+                />
+              ))}
+            </div>
+          ) : selection.total > 0 ? (
+            <div className="collection-empty">
+              <h2>Нет совпадений</h2>
+              <p>Измените запрос или сбросьте фильтры.</p>
             </div>
           ) : (
             <div className="collection-empty">
@@ -126,7 +153,6 @@ export function HaremScreen({ catalog, snapshot, onPick }: Props) {
               )}
             </div>
           )}
-          <ExportButton selection={selection} />
         </section>
       </div>
       {decision && decision.status === 'kept' && (

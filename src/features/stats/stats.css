@@ -1,0 +1,124 @@
+.stats-layout,
+.stats-summary,
+.stats-charts,
+.stats-chart,
+.stats-chart ul {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.stats-rooms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--plate);
+  background: var(--plate);
+  color: var(--plateText);
+  box-shadow: 4px 4px var(--accent);
+  margin: 0 4px 4px 0;
+}
+.stats-rooms > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 3px;
+  text-align: center;
+  font-size: clamp(12px, 3vw, 15px);
+  font-weight: 750;
+}
+.stats-rooms svg {
+  color: var(--print);
+}
+.stats-rooms strong {
+  font:
+    750 22px 'Unbounded Variable',
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.stats-chart {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-top: 4px solid var(--accent);
+}
+.stats-chart ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.stats-chart li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  font-size: 14px;
+}
+.stats-chart li span:first-child {
+  overflow-wrap: anywhere;
+}
+.stats-chart li span:nth-child(2) {
+  color: var(--secondary);
+  font-weight: 600;
+  font-size: 13px;
+}
+.stats-chart li span:nth-child(3) {
+  color: var(--accent);
+  min-width: 52px;
+  text-align: right;
+}
+.stats-track {
+  grid-column: 1/-1;
+  background: var(--paper);
+  transform: skewX(-18deg);
+}
+.stats-track > div {
+  background: var(--accent);
+  height: 8px;
+}
+
+@media (min-width: 720px) {
+  .stats-rooms > div {
+    flex-direction: row;
+    gap: 12px;
+    justify-content: center;
+  }
+  .stats-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-summary {
+    grid-template-columns: minmax(0, 1fr) 196px;
+  }
+  .stats-rooms {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 1100px) {
+  .stats-layout {
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 3.2fr);
+  }
+  .stats-charts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stats-summary,
+  .stats-rooms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats-rooms > div {
+    justify-content: start;
+    padding: 15px 16px;
+  }
+  .stats-rooms strong {
+    margin-left: auto;
+  }
+  .stats-layout .collection-search,
+  .stats-layout .collection-scope {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stats-layout .collection-scope strong {
+    text-align: center;
+  }
+}

@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import { initialSnapshot } from '../../src/contracts/model'
+import { collectionDefaults, initialSnapshot } from '../../src/contracts/model'
 import { HaremScreen } from '../../src/features/harem/HaremScreen'
 import { HeroDetail } from '../../src/features/harem/HeroDetail'
 import { collection30, overlap3 } from '../fixtures/pilot'
@@ -15,7 +15,12 @@ test('H01. Room counts include only kept characters, even after the catalog drop
     decisions: { ...state.decisions, '99': { status: 'skipped' as const } },
   }
   const html = renderToStaticMarkup(
-    <HaremScreen catalog={{ ...catalog, heroes: [] }} snapshot={snapshot} onPick={idle} />,
+    <HaremScreen
+      filter={collectionDefaults()}
+      catalog={{ ...catalog, heroes: [] }}
+      snapshot={snapshot}
+      onPick={idle}
+    />,
   )
   expect(html).toContain('30 из 30')
   expect(html).toContain('Просто краш, 17')
@@ -30,7 +35,12 @@ test('H01. Room counts include only kept characters, even after the catalog drop
 
 test('H01. An empty collection offers a way to pick characters and cannot start sorting', () => {
   const html = renderToStaticMarkup(
-    <HaremScreen catalog={overlap3.catalog} snapshot={initialSnapshot()} onPick={idle} />,
+    <HaremScreen
+      filter={collectionDefaults()}
+      catalog={overlap3.catalog}
+      snapshot={initialSnapshot()}
+      onPick={idle}
+    />,
   )
   expect(html).toContain('0 из 0')
   expect(html).toContain('Просто краш, 0')
