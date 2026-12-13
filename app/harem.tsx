@@ -1,4 +1,9 @@
-import { Text } from 'react-native'
+import { router } from 'expo-router'
+import { HaremScreen } from '../src/features/harem/HaremScreen'
+import { useSession } from '../src/session/store'
+
 export default function Screen() {
-  return <Text role="heading">Гарем</Text>
+  const { catalog, snapshot } = useSession()
+  if (!catalog) return null
+  return <HaremScreen catalog={catalog} snapshot={snapshot} onPick={() => router.navigate('/')} />
 }
