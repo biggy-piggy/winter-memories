@@ -4,6 +4,9 @@ const images='wm-images-v1'
 self.addEventListener('install', event=>{
  event.waitUntil(caches.open(version).then(cache=>cache.addAll(shell.map(path=>new Request(path,{cache:'reload'})))))
 })
+self.addEventListener('message',event=>{
+ if(event.data?.type==='WM_APPLY_UPDATE')event.waitUntil(self.skipWaiting())
+})
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('wm-')&&key!==version&&key!==images)await caches.delete(key)

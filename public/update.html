@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Обновление · Winter Memories</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #faeff1;
+        color: #302129;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      main {
+        padding: 24px;
+      }
+      strong {
+        font-style: italic;
+        text-transform: uppercase;
+      }
+      a {
+        color: #934460;
+        margin: 8px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #23191e;
+          color: #faeff1;
+        }
+        a {
+          color: #edacbd;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <strong>Winter Memories</strong>
+      <p role="status">Обновляем приложение…</p>
+      <div hidden>
+        <a href="/update.html">Повторить</a>
+        <a href="/">Открыть приложение</a>
+      </div>
+    </main>
+    <script>
+      // This page stays outside the cached shell so older installations can update too.
+      async function update() {
+        const registration = await navigator.serviceWorker?.getRegistration()
+        if (!registration) return location.replace('/')
+        await registration.update()
+        const worker = registration.installing || registration.waiting || registration.active
+        if (!worker) return location.replace('/')
+        function check() {
+          if (worker.state === 'installed') worker.postMessage({ type: 'WM_APPLY_UPDATE' })
+          if (worker.state === 'activated') location.replace('/')
+          if (worker.state === 'redundant') failed()
+        }
+        worker.addEventListener('statechange', check)
+        check()
+      }
+      function failed() {
+        document.querySelector('p').textContent =
+          'Не удалось обновить приложение. Проверьте подключение и повторите попытку.'
+        document.querySelector('div').hidden = false
+      }
+      setTimeout(failed, 30000)
+      update().catch(failed)
+    </script>
+  </body>
+</html>

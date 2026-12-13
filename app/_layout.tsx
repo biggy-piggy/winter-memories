@@ -20,7 +20,8 @@ function Root() {
     theme = useTheme(),
     path = usePathname()
   const desktop = layoutFor(useWindowDimensions().width) === 'desktop'
-  const { catalog, error, retry, boot } = useSession()
+  const { catalog, error, retry, boot, busy } = useSession()
+  const [applyUpdate, setApplyUpdate] = useState<(() => void) | null>(null)
   const [catalogVisit, setCatalogVisit] = useState(0)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -48,10 +49,12 @@ function Root() {
     return () => controller.abort()
   }, [attempt, boot])
   useEffect(() => {
-    if (catalog)
-      void registerWorker().catch(() => {
-        console.warn('Автономный режим недоступен')
-      })
+    if (!catalog) return
+    const controller = new AbortController()
+    void registerWorker((apply) => setApplyUpdate(() => apply), controller.signal).catch(() => {
+      console.warn('Автономный режим недоступен')
+    })
+    return () => controller.abort()
   }, [catalog])
   useEffect(() => {
     document.documentElement.lang = 'ru'
@@ -110,6 +113,13 @@ function Root() {
           </div>
         )}
       </main>
+      {applyUpdate && !error && (
+        <aside role="status" className="notice" style={{ flexWrap: 'wrap' }}>
+          <span style={{ flexGrow: 1 }}>Доступна новая версия</span>
+          <Button label="Обновить" disabled={busy} onPress={applyUpdate} />
+          <Button label="Позже" variant="ghost" onPress={() => setApplyUpdate(null)} />
+        </aside>
+      )}
       {error && (
         <aside role="alert" className="notice">
           {error}
