@@ -1,0 +1,37 @@
+{
+  "heroes": {
+    "naruto-naruto": 17,
+    "naruto-kakashi": 85,
+    "naruto-sakura": 145,
+    "naruto-sasuke": 13,
+    "naruto-hinata": 1555,
+    "naruto-yamato": 2006,
+    "naruto-shikamaru": 2007,
+    "naruto-itachi": 14,
+    "naruto-orochimaru": 2455,
+    "naruto-sakon": 8760,
+    "naruto-ukon": 41366,
+    "naruto-idate": 31197,
+    "naruto-raiga": 8771,
+    "naruto-yakumo": 17545,
+    "jujutsu-kaisen-yuji": 163847,
+    "jujutsu-kaisen-gojo": 164471,
+    "jujutsu-kaisen-nobara": 164472,
+    "jujutsu-kaisen-megumi": 164470,
+    "jujutsu-kaisen-geto": 175542,
+    "jujutsu-kaisen-nanami": 164473,
+    "jujutsu-kaisen-maki": 164482,
+    "jujutsu-kaisen-toge": 164478,
+    "jujutsu-kaisen-sukuna": 175198
+  },
+  "editions": {
+    "naruto-anime": 20,
+    "naruto-shippuden": 1735,
+    "naruto-manga": 11,
+    "jujutsu-kaisen-anime": 40748,
+    "jujutsu-kaisen-manga": 113138
+  },
+  "parts": {
+    "jujutsu-kaisen-anime-s2": 51009
+  }
+}
