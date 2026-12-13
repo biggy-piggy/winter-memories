@@ -13,7 +13,10 @@
     "preview": "node tools/preview.mjs",
     "e2e": "playwright test",
     "preview:personal": "PORT=4180 node tools/preview.mjs --personal",
-    "media:personal": "node tools/prepare-preview.mjs"
+    "media:personal": "node tools/prepare-preview.mjs",
+    "prestart": "node tools/fonts.mjs",
+    "prebuild:web": "node tools/fonts.mjs",
+    "catalog": "node --import tsx tools/catalog/build.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.0",

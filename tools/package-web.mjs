@@ -16,7 +16,7 @@ await writeFile(file, html)
 const assets = (await readdir('dist', { recursive: true }))
   .map((x) => '/' + x.split(sep).join('/'))
   .filter((x) =>
-    /^\/(index\.html|catalog\/index.json|manifest\.webmanifest|icons\/.*\.png|_expo\/.*\.(js|css)|assets\/.*\.(woff2|ttf))$/.test(
+    /^\/(index\.html|catalog\/index.json|manifest\.webmanifest|icons\/.*\.png|fonts\/.*\.woff2|_expo\/.*\.(js|css)|assets\/.*\.(woff2|ttf))$/.test(
       x,
     ),
   )

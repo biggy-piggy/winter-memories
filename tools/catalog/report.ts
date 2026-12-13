@@ -27,7 +27,7 @@ export function catalogReport(catalog: Catalog, candidates: Candidate[]) {
     )
     return {
       workId: work.id,
-      title: work.ru,
+      title: work.ru || work.en,
       heroes: heroes.length,
       knownGender: heroes.filter((h) => h.gender !== 'unknown').length,
       missingPortraits: heroes.filter((h) => !h.portrait).length,
