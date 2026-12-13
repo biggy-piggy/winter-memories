@@ -1,8 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import pilot from '../../catalog/pilot.json'
 import { validateCatalog } from '../../tools/catalog/validate'
+import { collection30 } from '../fixtures/pilot'
+import { titleFor } from '../../src/domain/selection'
+import { rowsFor } from '../../src/features/export/rows'
 
 describe('catalog identity', () => {
+  it('accepts untranslated records with English names for presentation and export', () => {
+    const data = structuredClone(collection30.catalog)
+    data.works[0].ru = ''
+    data.editions[0].ru = ''
+    data.heroes[0].ru = ''
+    const catalog = validateCatalog(data)
+    expect(titleFor(catalog, catalog.editions[0])).toBe('X')
+    expect(rowsFor(catalog, collection30.state, { ids: ['01'], total: 30 })).toEqual([
+      ['XA\nXM', 'Мужской', '01', 'Фавориты', 'мечта\n=1+1'],
+    ])
+  })
   it('allows different IDs with equal names', () => {
     const data = structuredClone(pilot)
     data.heroes[1].ru = data.heroes[0].ru
@@ -46,6 +60,9 @@ describe('catalog identity', () => {
 describe('invalid input', () => {
   type Fixture = typeof pilot
   const cases: [string, (fixture: Fixture) => void][] = [
+    ['missing Russian field', (d) => Reflect.deleteProperty(d.works[0], 'ru')],
+    ['invalid Russian field', (d) => Object.assign(d.editions[0], { ru: 0 })],
+    ['no valid hero name', (d) => Object.assign(d.heroes[0], { ru: '', en: '  ' })],
     ['duplicate hero', (d) => d.heroes.push(d.heroes[0])],
     ['duplicate edition', (d) => d.editions.push(d.editions[0])],
     ['duplicate work', (d) => d.works.push(d.works[0])],

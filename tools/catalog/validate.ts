@@ -14,6 +14,12 @@ function label(value: unknown): asserts value is string {
   check(typeof value === 'string' && value.trim().length > 0, 'empty or missing label')
 }
 
+function names({ ru, en }: { ru: unknown; en: unknown }) {
+  // Only an empty string triggers the English fallback used by the UI and export.
+  if (ru !== '') label(ru)
+  label(en)
+}
+
 function labels(value: unknown) {
   check(Array.isArray(value), 'expected a list of labels')
   for (const item of value) label(item)
@@ -55,8 +61,7 @@ export function validateCatalog(input: unknown): Catalog {
   for (const work of works) {
     fields(work, 'id ru en aliases', 'work')
     claim(workIds, work.id)
-    label(work.ru)
-    label(work.en)
+    names(work)
     labels(work.aliases)
   }
   for (const edition of editions) {
@@ -65,8 +70,7 @@ export function validateCatalog(input: unknown): Catalog {
     check(workIds.has(edition.workId), 'unknown work ' + edition.workId)
     check(['anime', 'manga', 'manhwa', 'manhua'].includes(edition.format), 'format ' + edition.id)
     check(Number.isInteger(edition.year) && edition.year > 0, 'year ' + edition.id)
-    label(edition.ru)
-    label(edition.en)
+    names(edition)
     labels(edition.aliases)
     labels(edition.genres)
     media(edition.cover)
@@ -81,8 +85,7 @@ export function validateCatalog(input: unknown): Catalog {
   for (const hero of heroes) {
     fields(hero, 'id ru en aliases gender portrait', 'hero')
     claim(heroIds, hero.id)
-    label(hero.ru)
-    label(hero.en)
+    names(hero)
     if (hero.aliases !== undefined) labels(hero.aliases)
     check(['male', 'female', 'nonbinary', 'unknown'].includes(hero.gender), 'gender ' + hero.id)
     media(hero.portrait)
