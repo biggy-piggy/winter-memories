@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Winter Memories",
+    "slug": "winter-memories",
+    "scheme": "wintermemories",
+    "version": "0.1.0",
+    "platforms": [
+      "web"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}
