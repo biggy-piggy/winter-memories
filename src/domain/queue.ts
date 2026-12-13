@@ -1,4 +1,5 @@
 import type { Catalog, Id, PickFilter, Session, Snapshot } from '../contracts/model'
+import { roomQueue } from './rooms'
 
 function shuffle(ids: Id[], random: () => number) {
   for (let i = ids.length - 1; i > 0; i--) {
@@ -40,16 +41,15 @@ export function buildQueue(
   mode: Session['mode'],
   random: () => number,
 ): Id[] {
+  if (mode === 'sort') return roomQueue(state)
   const ids = matchingIds(catalog, filter)
   if (mode === 'pick')
     return shuffle(
       ids.filter((id) => !Object.hasOwn(state.decisions, id)),
       random,
     )
-  if (mode === 'review') {
-    const skipped = ids.filter((id) => state.decisions[id]?.status === 'skipped')
-    const rejected = ids.filter((id) => state.decisions[id]?.status === 'rejected')
-    return [...shuffle(skipped, random), ...shuffle(rejected, random)]
-  }
-  return []
+
+  const skipped = ids.filter((id) => state.decisions[id]?.status === 'skipped')
+  const rejected = ids.filter((id) => state.decisions[id]?.status === 'rejected')
+  return [...shuffle(skipped, random), ...shuffle(rejected, random)]
 }

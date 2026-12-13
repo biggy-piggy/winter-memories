@@ -1,4 +1,5 @@
 import type { Action, Decision, Snapshot } from '../contracts/model'
+import { editHero } from './rooms'
 
 type Swipe = Extract<Action, { type: 'right' | 'left' | 'skip' }>
 
@@ -8,12 +9,21 @@ function swipe(state: Snapshot, action: Swipe): Snapshot {
   if (!session || session.ids[session.cursor] !== id || entry.hero.id !== id) return state
 
   const previous = Object.hasOwn(state.decisions, id) ? state.decisions[id] : null
-  if (session.mode === 'sort') return state
-  if (previous?.status === 'kept' || (session.mode === 'pick' ? previous : !previous)) return state
-  const decision: Decision =
-    type === 'right'
-      ? { status: 'kept', room: 'crush', addedAt: action.now, tags: [], entry }
-      : { status: type === 'left' ? 'rejected' : 'skipped' }
+  let decision: Decision
+  if (session.mode === 'sort') {
+    if (previous?.status !== 'kept' || previous.room !== 'crush') return state
+    decision =
+      type === 'skip' ? previous : { ...previous, room: type === 'right' ? 'favorite' : 'dirty' }
+  } else {
+    if (previous?.status === 'kept') return state
+    if (session.mode === 'pick' && previous) return state
+    if (session.mode === 'review' && !previous) return state
+    decision =
+      type === 'right'
+        ? { status: 'kept', room: 'crush', addedAt: action.now, tags: [], entry }
+        : { status: type === 'left' ? 'rejected' : 'skipped' }
+  }
+  const increment = session.mode === 'sort' ? type !== 'skip' : type === 'right'
   const { cursor, added } = session
   return {
     ...state,
@@ -21,7 +31,7 @@ function swipe(state: Snapshot, action: Swipe): Snapshot {
     session: {
       ...session,
       cursor: cursor + 1,
-      added: added + Number(type === 'right'),
+      added: added + Number(increment),
       undo: { id, previous, cursor, added },
     },
   }
@@ -67,8 +77,10 @@ function transition(state: Snapshot, action: Action): Snapshot {
       return swipe(state, action)
     case 'undo':
       return undo(state)
-    default:
-      return state
+    case 'tags':
+    case 'remove':
+    case 'room':
+      return editHero(state, action)
   }
 }
 
