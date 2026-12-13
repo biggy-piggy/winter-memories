@@ -35,6 +35,17 @@ test('D01. Searches work titles and edition aliases, returning one ID per matchi
   expect(search(catalog, 'Сакура')).toEqual([])
 })
 
+test('D01. Variants with macrons and ё stay searchable across catalog versions', () => {
+  const title = { id: 'X', ru: 'Чёрный клевер', en: 'Black Clover', aliases: ['Burakku Kurōbā'] }
+  const catalog = { ...small, works: [title] }
+  expect(search(catalog, 'black-clover')).toEqual(['X'])
+  expect(search(catalog, 'черный')).toEqual(['X'])
+  expect(search(catalog, 'Burakku Kuroba')).toEqual(['X'])
+  const newer = { ...catalog, version: 'v2', works: [{ ...title, aliases: ['Новый перевод'] }] }
+  expect(search(newer, 'Новый перевод')).toEqual(['X'])
+  expect(search(newer, 'Burakku Kuroba')).toEqual([])
+})
+
 test('nonblank searches are retained newest first, including repeated submissions', () => {
   const initial = initialSnapshot()
   expect(reduceAction(initial, { type: 'search', query: '   ' })).toBe(initial)
