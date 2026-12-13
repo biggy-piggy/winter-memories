@@ -46,6 +46,17 @@ function transition(state: Snapshot, action: Action): Snapshot {
         workId === null ? state.recent : [workId, ...state.recent.filter((id) => id !== workId)]
       return { ...state, session: action.session, recent }
     }
+    case 'search': {
+      const query = action.query.trim()
+      return query ? { ...state, history: [query, ...state.history] } : state
+    }
+    case 'seen': {
+      const { editionId, partIds } = action
+      const old = state.seenParts[editionId] ?? []
+      const parts = [...new Set([...old, ...partIds])]
+      if (parts.length === old.length) return state
+      return { ...state, seenParts: { ...state.seenParts, [editionId]: parts } }
+    }
     case 'closeSession':
       return state.session ? { ...state, session: null } : state
     case 'theme':

@@ -8,13 +8,7 @@ function shuffle(ids: Id[], random: () => number) {
   return ids
 }
 
-export function buildQueue(
-  catalog: Catalog,
-  state: Snapshot,
-  filter: PickFilter,
-  mode: Session['mode'],
-  random: () => number,
-): Id[] {
+export function matchingIds(catalog: Catalog, filter: PickFilter): Id[] {
   const editions = new Set(
     catalog.editions
       .filter(
@@ -24,10 +18,29 @@ export function buildQueue(
       )
       .map((e) => e.id),
   )
-  const matching = new Set(
-    catalog.appearances.filter((a) => editions.has(a.editionId)).map((a) => a.heroId),
-  )
-  const ids = catalog.heroes.filter((hero) => matching.has(hero.id)).map((hero) => hero.id)
+  const parts = new Set(filter.partIds)
+  const matching = new Set<Id>()
+  // A single eligible non-filler or unclassified appearance is enough.
+  for (const a of catalog.appearances) {
+    if (!editions.has(a.editionId) || (parts.size && !parts.has(a.partId))) continue
+    if (filter.includeFillers || a.fillerOnly !== true) matching.add(a.heroId)
+  }
+  return catalog.heroes
+    .filter(
+      (hero) =>
+        matching.has(hero.id) && (!filter.genders.length || filter.genders.includes(hero.gender)),
+    )
+    .map((hero) => hero.id)
+}
+
+export function buildQueue(
+  catalog: Catalog,
+  state: Snapshot,
+  filter: PickFilter,
+  mode: Session['mode'],
+  random: () => number,
+): Id[] {
+  const ids = matchingIds(catalog, filter)
   if (mode === 'pick')
     return shuffle(
       ids.filter((id) => !Object.hasOwn(state.decisions, id)),
