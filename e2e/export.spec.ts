@@ -69,7 +69,6 @@ test('X02. Cancelling Web Share preserves the filters and does not download the 
     })
   })
   await openSelection(page)
-  await button(page, 'Скачать Excel').click()
   await button(page, 'Поделиться').click()
   await expect(button(page, 'Скачать Excel')).toBeEnabled()
   expect(await page.evaluate(() => sessionStorage.getItem('lastShare'))).toMatch(/\.xlsx$/)
@@ -133,4 +132,36 @@ test('S04. A new catalog skips a missing card and exports a removed hero with th
   expect(sheet.getCell('C2').text).toBe(archived)
   expect(sheet.getCell('D2').text).toBe('Фавориты')
   expect(sheet.getCell('E2').text).toBe('архив')
+})
+
+test('Download always saves an XLSX on share-capable browsers, even if the share sheet is denied', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperties(navigator, {
+      canShare: { value: () => true },
+      share: {
+        value: async (data: ShareData) => {
+          sessionStorage.setItem(
+            'attempt',
+            JSON.stringify([navigator.userActivation.isActive, data.files?.[0].name]),
+          )
+          throw new DOMException('Denied', 'NotAllowedError')
+        },
+      },
+    })
+  })
+  await openSelection(page)
+  const sheet = await downloadSheet(page)
+  expect(sheet.rowCount).toBe(4)
+  expect(await page.evaluate(() => sessionStorage.getItem('attempt'))).toBeNull()
+  await button(page, 'Поделиться').click()
+  await expect(page.getByRole('alert')).toContainText('Скачать Excel')
+  expect(await page.evaluate(() => sessionStorage.getItem('attempt'))).toEqual(
+    JSON.stringify([true, 'Winter Memories.xlsx']),
+  )
+  await button(page, 'Весь гарем').click()
+  const next = await downloadSheet(page)
+  expect(next.rowCount).toBe(4)
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })

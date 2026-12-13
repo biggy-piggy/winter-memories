@@ -1,4 +1,9 @@
 import type { ExportRow } from '../contracts/model'
+export function workbookFile(data: BlobPart) {
+  return new File([data], 'Winter Memories.xlsx', {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+}
 export async function makeFile(rows: ExportRow[]): Promise<File> {
   const { default: ExcelJS } = await import('exceljs')
   const book = new ExcelJS.Workbook()
@@ -27,7 +32,5 @@ export async function makeFile(rows: ExportRow[]): Promise<File> {
   }
   sheet.autoFilter = 'A1:E1'
   const bytes = await book.xlsx.writeBuffer()
-  return new File([new Uint8Array(bytes)], 'Winter Memories.xlsx', {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  })
+  return workbookFile(new Uint8Array(bytes))
 }

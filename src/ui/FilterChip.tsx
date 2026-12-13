@@ -44,7 +44,14 @@ export function FilterChip({ label, selected, disabled, variant = 'chip', onPres
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: '100%', paddingVertical: 6 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    maxWidth: '100%',
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
   chip: { paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, justifyContent: 'center' },
   checkbox: {
     width: 19,

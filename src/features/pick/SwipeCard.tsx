@@ -1,17 +1,21 @@
-import { useEffect, useRef } from 'react'
-import { useWindowDimensions } from 'react-native'
+import { useEffect, useRef, useImperativeHandle, type Ref } from 'react'
+import { useWindowDimensions, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import { followPointer, leave, settle, springBack } from './cardMotion'
 import { useSession, dispatch } from '../../session/store'
 import { CharacterCard, ActionBar, useReducedMotion, layoutFor, type Command } from '../../ui'
 import { currentEntry, entryFor, titleFor } from '../../domain/selection'
 import type { Session } from '../../contracts/model'
 
 export function SwipeCard({
+  ref,
+  holdSession,
   session,
   choose,
   disabled,
 }: {
+  ref: Ref<(side: 'left' | 'right') => void>
+  holdSession: (session: Session | null) => void
   session: Session
   choose: (id: string) => void
   disabled: boolean
@@ -25,19 +29,29 @@ export function SwipeCard({
   const { width, height } = useWindowDimensions()
   const landscape = height < 525 && width > height && width < 1100
   const sorting = session.mode === 'sort'
-  const offset = useSharedValue(0)
+  const face = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const lock = useRef(false)
   const blocked = useRef(false)
-  const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: offset.value }, { rotate: offset.value / 27 + 'deg' }],
-  }))
-  function send(type: Command) {
+  useImperativeHandle(ref, () => send)
+  async function send(type: Command) {
     if (lock.current || busy || disabled) return
+    const node = face.current
+    const direction = (type === 'left' || type === 'right') && !reduced && node ? type : null
     lock.current = true
-    void dispatch(type === 'undo' ? { type } : { type, id, entry, now: Date.now() }).finally(() => {
+    try {
+      // Save immediately, even when the tab closes during the exit animation.
+      // Keep the outgoing session on screen until both the write and motion finish.
+      if (direction) holdSession(session)
+      const save = dispatch(type === 'undo' ? { type } : { type, id, entry, now: Date.now() })
+      if (direction && node) {
+        await Promise.all([save, leave(node, direction)])
+        if (useSession.getState().error) settle(node)
+      } else await save
+    } finally {
+      if (direction) holdSession(null)
       lock.current = false
-    })
+    }
   }
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
@@ -71,7 +85,8 @@ export function SwipeCard({
       blocked.current = e.absoluteX < 26 || e.absoluteX > width - 26
     })
     .onUpdate((e) => {
-      if (!blocked.current && !reduced) offset.value = e.translationX * 0.84
+      if (!blocked.current && !lock.current && !reduced && face.current)
+        followPointer(face.current, e.translationX * 0.93)
     })
     .onEnd((e, success) => {
       if (
@@ -84,7 +99,7 @@ export function SwipeCard({
       send(e.translationX > 0 ? 'right' : 'left')
     })
     .onFinalize(() => {
-      offset.value = withTiming(0, { duration: reduced ? 0 : 140 })
+      if (!lock.current && face.current) springBack(face.current)
     })
   const available = height - (layoutFor(width) === 'desktop' ? 371 : 362) - (sorting ? 60 : 0)
   const photo = landscape ? Math.max(120, height - 215) : Math.max(184, Math.min(available, 572))
@@ -96,19 +111,23 @@ export function SwipeCard({
       aria-live="polite"
     >
       <GestureDetector gesture={pan} touchAction="pan-y" userSelect="none">
-        <Animated.View style={[style, { minWidth: 0 }]}>
-          <CharacterCard
-            name={hero.ru || hero.en}
-            title={edition ? titleFor(catalog!, edition) : 'Гарем'}
-            height={photo}
-            portrait={hero.portrait}
-            onTitlePress={
-              session.filter.workId === null && !sorting && edition
-                ? () => choose(edition.workId)
-                : undefined
-            }
-          />
-        </Animated.View>
+        <View style={{ minWidth: 0, zIndex: 2 }}>
+          <div ref={face} className="swipe-face">
+            <div className="card-entry">
+              <CharacterCard
+                name={hero.ru || hero.en}
+                title={edition ? titleFor(catalog!, edition) : 'Гарем'}
+                height={photo}
+                portrait={hero.portrait}
+                onTitlePress={
+                  session.filter.workId === null && !sorting && edition
+                    ? () => choose(edition.workId)
+                    : undefined
+                }
+              />
+            </div>
+          </div>
+        </View>
       </GestureDetector>
       <ActionBar mode={session.mode} onAction={send} canUndo={!!session.undo} busy={busy || disabled} />
     </div>

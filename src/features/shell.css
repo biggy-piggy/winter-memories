@@ -96,6 +96,42 @@ select:focus-visible,
   border-radius: 7px;
   min-width: 0;
 }
+.catalog-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 6px;
+}
+.catalog-link:hover {
+  opacity: 0.8;
+}
+.select-wrap {
+  display: grid;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+}
+.wm .select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.select-wrap svg {
+  pointer-events: none;
+  position: absolute;
+  right: 13px;
+  color: var(--secondary);
+}
+.wm [role='button']:focus:not(:focus-visible),
+.wm [role='checkbox']:focus:not(:focus-visible) {
+  outline: none !important;
+}
+.wm :is([role='button'], [role='checkbox'], button, select, a, input) {
+  scroll-margin: 8px;
+}
 .wm input::placeholder {
   color: var(--secondary);
   opacity: 0.9;

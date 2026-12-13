@@ -1,4 +1,4 @@
-function save(file: File) {
+export function downloadFile(file: File) {
   const url = URL.createObjectURL(file)
   const anchor = document.createElement('a')
   anchor.href = url
@@ -10,12 +10,16 @@ function save(file: File) {
 }
 type ShareAPI = Partial<Pick<Navigator, 'share' | 'canShare'>>
 export function canShareFile(file: File, nav: ShareAPI = navigator) {
-  return Boolean(nav.share && nav.canShare?.({ files: [file] }))
+  try {
+    return Boolean(nav.share && nav.canShare?.({ files: [file] }))
+  } catch {
+    return false
+  }
 }
 export async function shareOrDownload(
   file: File,
   nav: ShareAPI = navigator,
-  download = save,
+  download = downloadFile,
 ): Promise<'shared' | 'downloaded' | 'cancelled'> {
   if (!canShareFile(file, nav)) {
     download(file)

@@ -78,12 +78,14 @@ export interface Snapshot {
   history: string[]
   recent: Id[]
   theme: Theme
+  collectionView?: 'grid' | 'list'
   seenParts: Record<Id, Id[]>
 }
 export type Action =
   | { type: 'start'; session: Session; query?: string; parts?: Record<Id, Id[]> }
   | { type: 'search'; query: string }
   | { type: 'theme'; theme: Theme }
+  | { type: 'collectionView'; view: 'grid' | 'list' }
   | { type: 'right' | 'left' | 'skip'; id: Id; entry: Entry; now: number }
   | { type: 'undo' }
   | { type: 'tags'; id: Id; tags: string[] }

@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { CatalogLink } from '../CatalogLink'
 import { ArrowRight, ChevronLeft, Clock3, History, Search, Shuffle, X } from 'lucide-react'
 import { useSession, dispatch } from '../../session/store'
 import { search } from '../../domain/search'
 import { progress } from '../../domain/progress'
-import { Button, Portrait, Wordmark, SectionTitle, Halftone } from '../../ui'
+import { Button, Portrait, SectionTitle, Halftone } from '../../ui'
 import { formatNames } from './config'
 import { InstallGuide } from '../InstallGuide'
 import { device } from '../../platform/install.web'
@@ -84,6 +85,15 @@ export function SearchPanel({
   const [submitted, setSubmitted] = useState(false)
   const mobileGuide = !compact && device() !== 'desktop'
   const [history, setHistory] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
+  const queries = new Map<string, { text: string; count: number }>()
+  if (history)
+    for (const text of snapshot.history) {
+      const key = text.trim().toLowerCase()
+      const prior = queries.get(key)
+      if (prior) prior.count++
+      else queries.set(key, { text, count: 1 })
+    }
   const matches = search(catalog!, query)
   const results = matches.map((id) => catalog!.works.find((w) => w.id === id)!)
   function chooseWork(id: string | null) {
@@ -111,7 +121,7 @@ export function SearchPanel({
           </div>
         </>
       )}
-      {brand && <Wordmark />}
+      {brand && <CatalogLink />}
       <div className="search-tools">
         <form
           className="search-box"
@@ -127,6 +137,7 @@ export function SearchPanel({
         >
           <Search size={20} aria-hidden />
           <input
+            ref={field}
             type="search"
             aria-label="Найти тайтл"
             placeholder="Найти тайтл"
@@ -138,7 +149,15 @@ export function SearchPanel({
             }}
           />
           {query && (
-            <button type="button" aria-label="Очистить поиск" onClick={() => setQuery('')}>
+            <button
+              type="button"
+              aria-label="Очистить поиск"
+              onClick={() => {
+                setQuery('')
+                setSubmitted(false)
+                field.current?.focus()
+              }}
+            >
               <X size={18} />
             </button>
           )}
@@ -172,20 +191,24 @@ export function SearchPanel({
             />
           </div>
           {snapshot.history.length === 0 && <p className="muted">Здесь появятся отправленные запросы</p>}
-          {snapshot.history.map((q, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                setQuery(q)
-                setHistory(false)
-                setSubmitted(false)
-              }}
-            >
-              <Clock3 size={15} />
-              {q}
-              <ArrowRight size={16} />
-            </button>
-          ))}
+          <div className="history-items">
+            {Array.from(queries.values()).map(({ text: q, count }) => (
+              <button
+                aria-label={q}
+                key={q}
+                onClick={() => {
+                  setQuery(q)
+                  setHistory(false)
+                  setSubmitted(false)
+                }}
+              >
+                <Clock3 size={15} aria-hidden />
+                <span>{q}</span>
+                {count > 1 && <small>×{count}</small>}
+                <ArrowRight size={16} aria-hidden />
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {mobileGuide && !query && !history && <InstallGuide />}

@@ -89,6 +89,10 @@ function transition(state: Snapshot, action: Action): Snapshot {
       return state.session
         ? { ...state, session: state.suspendedPick ?? null, suspendedPick: undefined }
         : state
+    case 'collectionView':
+      return (state.collectionView ?? 'grid') === action.view
+        ? state
+        : { ...state, collectionView: action.view }
     case 'theme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme }
     case 'right':

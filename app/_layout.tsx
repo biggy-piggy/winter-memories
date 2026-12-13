@@ -5,7 +5,8 @@ import { useWindowDimensions } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { Slot, Link, usePathname } from 'expo-router'
 import { ChartNoAxesColumn, Heart, Moon, PanelsTopLeft, Sun } from 'lucide-react'
-import { ThemeProvider, useTokens, useTheme, Button, Wordmark, layoutFor } from '../src/ui'
+import { ThemeProvider, useTokens, useTheme, Button, layoutFor } from '../src/ui'
+import { CatalogLink } from '../src/features/CatalogLink'
 import { useSession, dispatch } from '../src/session/store'
 import { registerWorker } from '../src/platform/cache.web'
 
@@ -20,6 +21,7 @@ function Root() {
     path = usePathname()
   const desktop = layoutFor(useWindowDimensions().width) === 'desktop'
   const { catalog, error, retry, boot } = useSession()
+  const [catalogVisit, setCatalogVisit] = useState(0)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -63,7 +65,7 @@ function Root() {
       <header className="wm-top">
         {desktop && (
           <div style={{ width: 245 }}>
-            <Wordmark />
+            <CatalogLink onOpen={() => setCatalogVisit((visit) => visit + 1)} />
           </div>
         )}
         <nav aria-label="Разделы">
@@ -88,7 +90,7 @@ function Root() {
           </div>
         )}
       </header>
-      <main className="wm-main" key={path}>
+      <main className="wm-main" key={path + catalogVisit}>
         {catalog ? (
           <Slot />
         ) : failed ? (

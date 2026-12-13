@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react'
 import { useWindowDimensions } from 'react-native'
+import { SelectField } from '../../ui/SelectField'
 import { ArrowRight, Heart, LayoutGrid, List, Split } from 'lucide-react'
 import {
   pickDefaults,
@@ -59,7 +60,8 @@ export function HaremScreen({ catalog, snapshot, filter, onPick }: Props) {
   const setFilter = useCollection((s) => s.setFilter)
   const compact = layoutFor(useWindowDimensions().width) === 'phone'
   const busy = useSession((s) => s.busy)
-  const [grid, setGrid] = useState(true)
+  const grid = snapshot.collectionView !== 'list'
+  const setView = (view: 'grid' | 'list') => dispatch({ type: 'collectionView', view })
   const [opened, setOpened] = useState<Id | null>(null)
   const decision = opened && snapshot.decisions[opened]
   const selection = selectCollection(catalog, snapshot, filter)
@@ -104,7 +106,7 @@ export function HaremScreen({ catalog, snapshot, filter, onPick }: Props) {
         </aside>
         <section className="collection-results">
           <div className="row between">
-            <select
+            <SelectField
               className="collection-order"
               aria-label="Сортировка"
               value={filter.order}
@@ -115,12 +117,22 @@ export function HaremScreen({ catalog, snapshot, filter, onPick }: Props) {
               <option value="newest">Сначала новые</option>
               <option value="name">По имени</option>
               <option value="title">По тайтлу</option>
-            </select>
+            </SelectField>
             <div className="collection-view" role="group" aria-label="Вид">
-              <button aria-pressed={grid} aria-label="Сетка" onClick={() => setGrid(true)}>
+              <button
+                aria-pressed={grid}
+                aria-label="Сетка"
+                disabled={busy}
+                onClick={() => setView('grid')}
+              >
                 <LayoutGrid aria-hidden size={19} />
               </button>
-              <button aria-pressed={!grid} aria-label="Список" onClick={() => setGrid(false)}>
+              <button
+                aria-pressed={!grid}
+                aria-label="Список"
+                disabled={busy}
+                onClick={() => setView('list')}
+              >
                 <List aria-hidden size={21} />
               </button>
             </div>

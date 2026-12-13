@@ -1,3 +1,4 @@
+import { SelectField } from '../../ui/SelectField'
 import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import type { Gender, PickFilter, Edition } from '../../contracts/model'
@@ -57,7 +58,7 @@ export function PickFilters({ filter, apply }: { filter: PickFilter; apply: (f: 
       {allParts.length > 1 && (
         <label>
           <strong>{primary === anime ? 'Сезон' : 'Том'}</strong>
-          <select
+          <SelectField
             className="field"
             style={{ marginTop: 8 }}
             value={chosen}
@@ -76,7 +77,7 @@ export function PickFilters({ filter, apply }: { filter: PickFilter; apply: (f: 
                 ))}
               </optgroup>
             ))}
-          </select>
+          </SelectField>
         </label>
       )}
       <section>
@@ -105,16 +106,18 @@ export function PickFilters({ filter, apply }: { filter: PickFilter; apply: (f: 
           onPress={() => set({ ...draft, includeFillers: !draft.includeFillers })}
         />
       )}
-      <Button label="Применить" disabled={busy} onPress={() => apply(draft)} />
-      <Button
-        label="Сбросить всё"
-        variant="ghost"
-        onPress={() => {
-          const reset = filterForWork(catalog!, filter.workId)
-          set(reset)
-          apply(reset)
-        }}
-      />
+      <div className="filter-actions">
+        <Button label="Применить" disabled={busy} onPress={() => apply(draft)} />
+        <Button
+          label="Сбросить всё"
+          variant="ghost"
+          onPress={() => {
+            const reset = filterForWork(catalog!, filter.workId)
+            set(reset)
+            apply(reset)
+          }}
+        />
+      </div>
     </div>
   )
 }

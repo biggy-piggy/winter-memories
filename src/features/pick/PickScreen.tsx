@@ -1,7 +1,7 @@
 import './pick.css'
 import { useEffect, useState, useRef } from 'react'
 import { useWindowDimensions } from 'react-native'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import {
   Search,
   SlidersHorizontal,
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { Button, SectionTitle, Halftone, layoutFor, useTheme } from '../../ui'
 import { useSession, dispatch } from '../../session/store'
-import type { PickFilter, Mode } from '../../contracts/model'
+import type { PickFilter, Mode, Session } from '../../contracts/model'
 import { filterForWork, sessionFor, sameFilter } from './config'
 import { SwipeCard } from './SwipeCard'
 import { RoundSummary } from './RoundSummary'
@@ -35,9 +35,17 @@ function ThemeSwitch() {
   )
 }
 export default function PickScreen() {
-  const { catalog, snapshot, error, retry } = useSession()
-  const session = snapshot.session
-  const [searching, setSearching] = useState(false)
+  const { catalog, snapshot, error, retry, busy } = useSession()
+  const [leaving, setLeaving] = useState<Session | null>(null)
+  const session = leaving ?? snapshot.session
+  const swipe = useRef<(side: 'left' | 'right') => void>(null)
+  const { view } = useLocalSearchParams()
+  const [localSearch, setLocalSearch] = useState(false)
+  const searching = localSearch || view === 'catalog'
+  function closeSearch() {
+    setLocalSearch(false)
+    if (view === 'catalog') router.setParams({ view: undefined })
+  }
   const [filtering, setFiltering] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const { width, height } = useWindowDimensions()
@@ -50,7 +58,7 @@ export default function PickScreen() {
   }, [filtering, wide])
   async function start(filter: PickFilter, mode: Mode = 'pick', query?: string) {
     const state = useSession.getState()
-    if (state.busy || !catalog) return
+    if (state.busy || leaving || !catalog) return
     const next = sessionFor(catalog, state.snapshot, filter, mode)
     const parts = Object.fromEntries(
       catalog.editions
@@ -58,7 +66,7 @@ export default function PickScreen() {
         .map((e) => [e.id, e.parts.map((p) => p.id)]),
     )
     await dispatch({ type: 'start', session: next, parts, query }, () => {
-      setSearching(false)
+      closeSearch()
       setFiltering(false)
     })
   }
@@ -72,7 +80,7 @@ export default function PickScreen() {
     return (
       <SearchPanel
         choose={choose}
-        back={session ? () => setSearching(false) : undefined}
+        back={session ? closeSearch : undefined}
         settings={wide ? undefined : <ThemeSwitch />}
       />
     )
@@ -90,7 +98,7 @@ export default function PickScreen() {
     />
   )
   const curr = session.ids[session.cursor]
-  const find = () => setSearching(true)
+  const find = () => setLocalSearch(true)
   return (
     <div className={'discovery ' + layout + (sorting ? ' sorting' : '')}>
       {!sorting && layout !== 'phone' && <SearchPanel compact choose={choose} brand={!wide} />}
@@ -134,7 +142,9 @@ export default function PickScreen() {
               key={curr + session.mode}
               session={session}
               choose={choose}
-              disabled={filtering && !wide}
+              ref={swipe}
+              holdSession={setLeaving}
+              disabled={!!leaving || (filtering && !wide)}
             />
           ) : (
             <RoundSummary
@@ -156,13 +166,30 @@ export default function PickScreen() {
       {wide && !sorting && (
         <aside className="pick-side scroll">
           {filters}
-          <div className="shortcut">
-            <ArrowLeft size={17} />
-            Не в моём вкусе
-          </div>
-          <div className="shortcut">
-            <ArrowRight size={17} />В гарем
-          </div>
+          {curr && (
+            <div className="shortcuts">
+              <button
+                type="button"
+                className="shortcut"
+                aria-label="Не в моём вкусе, стрелка влево"
+                aria-keyshortcuts="ArrowLeft"
+                disabled={!!leaving || busy}
+                onClick={() => swipe.current?.('left')}
+              >
+                <ArrowLeft aria-hidden size={17} /> Не в моём вкусе
+              </button>
+              <button
+                type="button"
+                className="shortcut accept"
+                aria-label="В гарем, стрелка вправо"
+                aria-keyshortcuts="ArrowRight"
+                disabled={!!leaving || busy}
+                onClick={() => swipe.current?.('right')}
+              >
+                <ArrowRight aria-hidden size={17} /> В гарем
+              </button>
+            </div>
+          )}
         </aside>
       )}
       {!wide && !sorting && (
