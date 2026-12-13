@@ -1,6 +1,7 @@
 import type { Id } from '../../src/contracts/model'
 import references from '../../catalog/source-ids.json'
 import facts from '../../catalog/reviewed.json'
+import episodeChecks from '../../catalog/episode-checks.json'
 
 export interface Evidence {
   source: 'shikimori' | 'wikidata' | 'dattebayo' | 'manual' | 'episode-guide'
@@ -20,24 +21,33 @@ const manual: Record<string, string> = facts.manualGender
 const editions: Record<string, number> = references.editions
 const parts: Record<string, number> = references.parts
 const p21: Record<string, string> = { Q6581097: 'male', Q44148: 'male', Q6581072: 'female' }
-const episodeLists: Record<number, string> = {
-  31197: 'https://narutowiki.org/characters/idate-morino',
-  17545: 'https://narutowiki.org/characters/yakumo-kurama',
+interface EpisodeCheck {
+  guide: string
+  episodes: string
+  verdict: string
+  malIds?: number[]
+  source?: string
+  checkedAt: string
 }
+const guides: Record<Id, EpisodeCheck> = episodeChecks
 const pilotDate = '2026-12-13'
 const checkedAt = '2026-12-14'
 
-// Only the reviewed season and hero receive each verdict. A debut alone is not proof.
+// A complete season without filler covers its whole cast. Any other claim is per hero.
 function episodeCheck(partId: Id, malId: number) {
-  if (partId === 'jujutsu-kaisen-anime-s1')
-    return { value: false, url: 'https://www.animefillerlist.com/shows/jujutsu-kaisen' }
-  if (partId === 'naruto-anime-s1' && [17, 13, 85, 145].includes(malId))
-    return { value: false, url: 'https://naruto-official.com/en/anime/naruto1/list/01_228' }
-  if (
-    (partId === 'naruto-anime-s3' && malId === 31197) ||
-    (partId === 'naruto-anime-s5' && malId === 17545)
-  )
-    return { value: true, url: episodeLists[malId] }
+  const record = guides[partId]
+  if (!record) return
+  const { verdict, guide, episodes, source, checkedAt } = record
+  if (verdict !== 'no-filler' && !record.malIds?.includes(malId)) return
+  if (!['no-filler', 'canon-appearance', 'all-appearances-filler'].includes(verdict)) {
+    throw new Error('Unsupported episode verdict for ' + partId)
+  }
+  return {
+    externalId: guide + '#' + episodes,
+    value: verdict === 'all-appearances-filler',
+    url: source ?? 'https://www.animefillerlist.com/shows/' + guide,
+    checkedAt,
+  }
 }
 
 // Deliberately replay only checked facts, so a failed refresh or a CI run cannot publish donor responses.
@@ -101,10 +111,8 @@ export async function collectEvidence(editionIds: Id[]): Promise<Evidence[]> {
               ...key,
               source: 'manual',
               entity: 'episode',
-              externalId: String(malId),
               field: 'fillerOnly',
               ...proof,
-              checkedAt: pilotDate,
             })
         }
       }

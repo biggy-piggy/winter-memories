@@ -1,0 +1,560 @@
+{
+  "version": "2026.12.14.1",
+  "works": [
+    {
+      "workId": "naruto",
+      "title": "Наруто",
+      "heroes": 14,
+      "knownGender": 10,
+      "missingPortraits": 14,
+      "missingCovers": 3,
+      "unknownFiller": 12,
+      "conflicts": 1,
+      "parts": [
+        {
+          "editionId": "naruto-anime",
+          "partId": "naruto-anime-s1",
+          "heroes": 7
+        },
+        {
+          "editionId": "naruto-anime",
+          "partId": "naruto-anime-s2",
+          "heroes": 8
+        },
+        {
+          "editionId": "naruto-anime",
+          "partId": "naruto-anime-s3",
+          "heroes": 10
+        },
+        {
+          "editionId": "naruto-anime",
+          "partId": "naruto-anime-s4",
+          "heroes": 5
+        },
+        {
+          "editionId": "naruto-anime",
+          "partId": "naruto-anime-s5",
+          "heroes": 5
+        },
+        {
+          "editionId": "naruto-shippuden",
+          "partId": "naruto-shippuden-s1",
+          "heroes": 4
+        },
+        {
+          "editionId": "naruto-shippuden",
+          "partId": "naruto-shippuden-s2",
+          "heroes": 5
+        },
+        {
+          "editionId": "naruto-manga",
+          "partId": "naruto-manga-v1",
+          "heroes": 4
+        },
+        {
+          "editionId": "naruto-manga",
+          "partId": "naruto-manga-v4",
+          "heroes": 6
+        },
+        {
+          "editionId": "naruto-manga",
+          "partId": "naruto-manga-v32",
+          "heroes": 4
+        }
+      ]
+    },
+    {
+      "workId": "jujutsu-kaisen",
+      "title": "Магическая битва",
+      "heroes": 9,
+      "knownGender": 9,
+      "missingPortraits": 9,
+      "missingCovers": 2,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "jujutsu-kaisen-anime",
+          "partId": "jujutsu-kaisen-anime-s1",
+          "heroes": 9
+        },
+        {
+          "editionId": "jujutsu-kaisen-anime",
+          "partId": "jujutsu-kaisen-anime-s2",
+          "heroes": 9
+        },
+        {
+          "editionId": "jujutsu-kaisen-manga",
+          "partId": "jujutsu-kaisen-manga-v1",
+          "heroes": 5
+        },
+        {
+          "editionId": "jujutsu-kaisen-manga",
+          "partId": "jujutsu-kaisen-manga-v8",
+          "heroes": 2
+        }
+      ]
+    },
+    {
+      "workId": "bleach",
+      "title": "Блич",
+      "heroes": 8,
+      "knownGender": 8,
+      "missingPortraits": 8,
+      "missingCovers": 2,
+      "unknownFiller": 8,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "bleach-anime",
+          "partId": "bleach-anime-s1",
+          "heroes": 6
+        },
+        {
+          "editionId": "bleach-anime",
+          "partId": "bleach-anime-s6",
+          "heroes": 6
+        },
+        {
+          "editionId": "bleach-manga",
+          "partId": "bleach-manga-v1",
+          "heroes": 3
+        },
+        {
+          "editionId": "bleach-manga",
+          "partId": "bleach-manga-v6",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "one-piece",
+      "title": "Ван Пис",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 2,
+      "unknownFiller": 6,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "one-piece-anime",
+          "partId": "one-piece-anime-s1",
+          "heroes": 6
+        },
+        {
+          "editionId": "one-piece-manga",
+          "partId": "one-piece-manga-v1",
+          "heroes": 3
+        },
+        {
+          "editionId": "one-piece-manga",
+          "partId": "one-piece-manga-v5",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "my-hero-academia",
+      "title": "Моя геройская академия",
+      "heroes": 7,
+      "knownGender": 7,
+      "missingPortraits": 7,
+      "missingCovers": 2,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "my-hero-academia-anime",
+          "partId": "my-hero-academia-anime-s1",
+          "heroes": 7
+        },
+        {
+          "editionId": "my-hero-academia-anime",
+          "partId": "my-hero-academia-anime-s2",
+          "heroes": 7
+        },
+        {
+          "editionId": "my-hero-academia-manga",
+          "partId": "my-hero-academia-manga-v1",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "nana",
+      "title": "Нана",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 6,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "nana-anime",
+          "partId": "nana-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "demon-slayer",
+      "title": "Клинок, рассекающий демонов",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 2,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "demon-slayer-anime",
+          "partId": "demon-slayer-anime-s1",
+          "heroes": 6
+        },
+        {
+          "editionId": "demon-slayer-manga",
+          "partId": "demon-slayer-manga-v1",
+          "heroes": 3
+        }
+      ]
+    },
+    {
+      "workId": "tokyo-revengers",
+      "title": "Токийские мстители",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "tokyo-revengers-anime",
+          "partId": "tokyo-revengers-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "gachiakuta",
+      "title": "Гачиакута",
+      "heroes": 5,
+      "knownGender": 5,
+      "missingPortraits": 5,
+      "missingCovers": 1,
+      "unknownFiller": 5,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "gachiakuta-anime",
+          "partId": "gachiakuta-anime-s1",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "fullmetal-alchemist",
+      "title": "Стальной алхимик",
+      "heroes": 5,
+      "knownGender": 5,
+      "missingPortraits": 5,
+      "missingCovers": 3,
+      "unknownFiller": 5,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "fullmetal-alchemist-anime",
+          "partId": "fullmetal-alchemist-anime-s1",
+          "heroes": 5
+        },
+        {
+          "editionId": "fullmetal-alchemist-brotherhood",
+          "partId": "fullmetal-alchemist-brotherhood-s1",
+          "heroes": 5
+        },
+        {
+          "editionId": "fullmetal-alchemist-manga",
+          "partId": "fullmetal-alchemist-manga-v1",
+          "heroes": 3
+        }
+      ]
+    },
+    {
+      "workId": "dr-stone",
+      "title": "Доктор Стоун",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "dr-stone-anime",
+          "partId": "dr-stone-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "yarichin",
+      "title": "Клуб Яричин",
+      "heroes": 5,
+      "knownGender": 5,
+      "missingPortraits": 5,
+      "missingCovers": 1,
+      "unknownFiller": 5,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "yarichin-anime",
+          "partId": "yarichin-anime-ova",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "attack-on-titan",
+      "title": "Атака титанов",
+      "heroes": 6,
+      "knownGender": 5,
+      "missingPortraits": 6,
+      "missingCovers": 2,
+      "unknownFiller": 6,
+      "conflicts": 1,
+      "parts": [
+        {
+          "editionId": "attack-on-titan-anime",
+          "partId": "attack-on-titan-anime-s1",
+          "heroes": 6
+        },
+        {
+          "editionId": "attack-on-titan-anime",
+          "partId": "attack-on-titan-anime-s2",
+          "heroes": 6
+        },
+        {
+          "editionId": "attack-on-titan-manga",
+          "partId": "attack-on-titan-manga-v1",
+          "heroes": 3
+        }
+      ]
+    },
+    {
+      "workId": "bungo-stray-dogs",
+      "title": "Проза бродячих псов",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "bungo-stray-dogs-anime",
+          "partId": "bungo-stray-dogs-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "wind-breaker",
+      "title": "Ветролом",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 6,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "wind-breaker-anime",
+          "partId": "wind-breaker-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "chainsaw-man",
+      "title": "Человек-бензопила",
+      "heroes": 7,
+      "knownGender": 6,
+      "missingPortraits": 7,
+      "missingCovers": 2,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "chainsaw-man-anime",
+          "partId": "chainsaw-man-anime-s1",
+          "heroes": 7
+        },
+        {
+          "editionId": "chainsaw-man-manga",
+          "partId": "chainsaw-man-manga-v1",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "fire-force",
+      "title": "Пламенная бригада пожарных",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "fire-force-anime",
+          "partId": "fire-force-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "mashle",
+      "title": "Магия и мускулы",
+      "heroes": 5,
+      "knownGender": 5,
+      "missingPortraits": 5,
+      "missingCovers": 1,
+      "unknownFiller": 5,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "mashle-anime",
+          "partId": "mashle-anime-s1",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "haikyu",
+      "title": "Хайкью",
+      "heroes": 7,
+      "knownGender": 7,
+      "missingPortraits": 7,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "haikyu-anime",
+          "partId": "haikyu-anime-s1",
+          "heroes": 7
+        },
+        {
+          "editionId": "haikyu-anime",
+          "partId": "haikyu-anime-s2",
+          "heroes": 7
+        }
+      ]
+    },
+    {
+      "workId": "blue-exorcist",
+      "title": "Синий экзорцист",
+      "heroes": 5,
+      "knownGender": 5,
+      "missingPortraits": 5,
+      "missingCovers": 1,
+      "unknownFiller": 5,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "blue-exorcist-anime",
+          "partId": "blue-exorcist-anime-s1",
+          "heroes": 5
+        }
+      ]
+    },
+    {
+      "workId": "kuroko",
+      "title": "Баскетбол Куроку",
+      "heroes": 6,
+      "knownGender": 6,
+      "missingPortraits": 6,
+      "missingCovers": 1,
+      "unknownFiller": 6,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "kuroko-anime",
+          "partId": "kuroko-anime-s1",
+          "heroes": 6
+        }
+      ]
+    },
+    {
+      "workId": "link-click",
+      "title": "Агент времени",
+      "heroes": 3,
+      "knownGender": 3,
+      "missingPortraits": 3,
+      "missingCovers": 1,
+      "unknownFiller": 3,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "link-click-anime",
+          "partId": "link-click-anime-s1",
+          "heroes": 3
+        }
+      ]
+    },
+    {
+      "workId": "married-man",
+      "title": "Женатый мужчина",
+      "heroes": 2,
+      "knownGender": 2,
+      "missingPortraits": 2,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "married-man-manhwa",
+          "partId": "married-man-manhwa-series",
+          "heroes": 2
+        }
+      ]
+    },
+    {
+      "workId": "vagabond",
+      "title": "Бродяга",
+      "heroes": 3,
+      "knownGender": 2,
+      "missingPortraits": 3,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "vagabond-manga",
+          "partId": "vagabond-manga-v1",
+          "heroes": 3
+        }
+      ]
+    },
+    {
+      "workId": "mo-dao-zu-shi",
+      "title": "Магистр дьявольского культа",
+      "heroes": 4,
+      "knownGender": 4,
+      "missingPortraits": 4,
+      "missingCovers": 1,
+      "unknownFiller": 0,
+      "conflicts": 0,
+      "parts": [
+        {
+          "editionId": "mo-dao-zu-shi-manhua",
+          "partId": "mo-dao-zu-shi-manhua-series",
+          "heroes": 4
+        }
+      ]
+    }
+  ]
+}

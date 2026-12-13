@@ -1,0 +1,98 @@
+{
+  "naruto-anime-s1": {
+    "guide": "naruto",
+    "episodes": "4",
+    "verdict": "canon-appearance",
+    "malIds": [17, 13, 85, 145],
+    "source": "https://naruto-official.com/en/anime/naruto1/list/01_228",
+    "checkedAt": "2026-12-13"
+  },
+  "naruto-anime-s3": {
+    "guide": "naruto",
+    "episodes": "102-106",
+    "verdict": "all-appearances-filler",
+    "malIds": [31197],
+    "source": "https://narutowiki.org/characters/idate-morino",
+    "checkedAt": "2026-12-13"
+  },
+  "naruto-anime-s5": {
+    "guide": "naruto",
+    "episodes": "203-207",
+    "verdict": "all-appearances-filler",
+    "malIds": [17545],
+    "source": "https://narutowiki.org/characters/yakumo-kurama",
+    "checkedAt": "2026-12-13"
+  },
+  "jujutsu-kaisen-anime-s1": {
+    "guide": "jujutsu-kaisen",
+    "episodes": "1-24",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "jujutsu-kaisen-anime-s2": {
+    "guide": "jujutsu-kaisen",
+    "episodes": "25-47",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "my-hero-academia-anime-s1": {
+    "guide": "my-hero-academia",
+    "episodes": "1-13",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "my-hero-academia-anime-s2": {
+    "guide": "my-hero-academia",
+    "episodes": "14-38",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "demon-slayer-anime-s1": {
+    "guide": "demon-slayer-kimetsu-no-yaiba",
+    "episodes": "1-26",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "tokyo-revengers-anime-s1": {
+    "guide": "tokyo-revengers",
+    "episodes": "1-24",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "dr-stone-anime-s1": {
+    "guide": "dr-stone",
+    "episodes": "1-24",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "bungo-stray-dogs-anime-s1": {
+    "guide": "bungo-stray-dogs",
+    "episodes": "1-12",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "chainsaw-man-anime-s1": {
+    "guide": "chainsaw-man",
+    "episodes": "1-12",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "fire-force-anime-s1": {
+    "guide": "fire-force",
+    "episodes": "1-24",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "haikyu-anime-s1": {
+    "guide": "haikyuu",
+    "episodes": "1-25",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  },
+  "haikyu-anime-s2": {
+    "guide": "haikyuu",
+    "episodes": "26-50",
+    "verdict": "no-filler",
+    "checkedAt": "2026-12-14"
+  }
+}

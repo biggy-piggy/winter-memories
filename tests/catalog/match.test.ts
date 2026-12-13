@@ -129,3 +129,25 @@ describe('offline source collection', () => {
     ])
   })
 })
+
+it('accepts a complete season guide while leaving partial or mixed guides undecided', async () => {
+  const rows = await collectEvidence([
+    'jujutsu-kaisen-anime',
+    'gachiakuta-anime',
+    'attack-on-titan-anime',
+    'haikyu-anime',
+    'fire-force-anime',
+  ])
+  const candidates = matchEvidence(rows)
+  for (const partId of ['jujutsu-kaisen-anime-s2', 'haikyu-anime-s2', 'fire-force-anime-s1']) {
+    expect(candidates.find((c) => c.partId === partId)?.fillerOnly).toBe(false)
+  }
+  for (const partId of ['gachiakuta-anime-s1', 'attack-on-titan-anime-s1']) {
+    expect(candidates.find((c) => c.partId === partId)?.fillerOnly).toBeNull()
+  }
+})
+
+it('rejects a confirmed MAL ID from a different work', () => {
+  const candidate = matchEvidence([row({ externalId: '164471', malId: 164471 })])[0]
+  expect(candidate).toMatchObject({ heroId: null, status: 'review' })
+})

@@ -1,5 +1,6 @@
 import type { Appearance, Gender, Id } from '../../src/contracts/model'
 import refs from '../../catalog/source-ids.json'
+import facts from '../../catalog/reviewed.json'
 import type { Evidence } from './sources'
 
 export interface Candidate {
@@ -14,6 +15,12 @@ export interface Candidate {
 }
 
 const heroByMal = new Map(Object.entries(refs.heroes).map(([id, mal]) => [mal, id]))
+const castByEdition = new Map(
+  Object.entries(facts.cast).map(([id, parts]) => [
+    id,
+    new Set(Object.values(parts).flatMap((roles) => Object.values(roles).flat())),
+  ]),
+)
 const ridi = new Map([
   ['이검', 'married-man-geom'],
   ['임우연', 'married-man-wooyeon'],
@@ -56,6 +63,11 @@ function propose(group: Evidence[]): Candidate {
     result.status = 'unknown'
     if (group.some((r) => r.field === 'name')) review('Name-only hint')
     else result.reasons.push('No reviewed identifier')
+    return result
+  }
+  if (first.malId !== undefined && !castByEdition.get(editionId)?.has(first.malId)) {
+    result.heroId = null
+    review('Identifier not confirmed for this edition')
     return result
   }
   result.reasons.push(first.malId !== undefined ? 'MAL ' + first.malId : 'RIDI ' + first.externalId)

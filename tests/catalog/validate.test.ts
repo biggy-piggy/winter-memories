@@ -16,29 +16,19 @@ describe('catalog identity', () => {
   it('keeps one hero across print and TV appearances', () => {
     const data = validateCatalog(pilot)
     expect(data.heroes.filter((h) => h.id === 'naruto-yamato')).toHaveLength(1)
-    expect(
-      data.appearances
-        .filter((a) => a.heroId === 'naruto-yamato')
-        .map((a) => a.editionId),
-    ).toEqual(['naruto-shippuden', 'naruto-manga'])
+    expect(data.appearances.filter((a) => a.heroId === 'naruto-yamato').map((a) => a.editionId)).toEqual(
+      ['naruto-shippuden', 'naruto-manga'],
+    )
   })
   it('contains both spelling variants and at least three heroes per pilot adaptation', () => {
     const { editions, appearances, heroes } = validateCatalog(pilot)
     for (const edition of editions) {
       expect(
-        new Set(
-          appearances
-            .filter((a) => a.editionId === edition.id)
-            .map((a) => a.heroId),
-        ).size,
+        new Set(appearances.filter((a) => a.editionId === edition.id).map((a) => a.heroId)).size,
       ).toBeGreaterThanOrEqual(3)
     }
-    expect(heroes.find((h) => h.ru === 'Какаши Хатаке')?.aliases).toContain(
-      'Какаши Хатакэ',
-    )
-    expect(heroes.find((h) => h.ru === 'Сатору Годжо')?.aliases).toContain(
-      'Годзё Сатору',
-    )
+    expect(heroes.find((h) => h.ru === 'Какаши Хатаке')?.aliases).toContain('Какаши Хатакэ')
+    expect(heroes.find((h) => h.ru === 'Сатору Годжо')?.aliases).toContain('Годзё Сатору')
   })
   it('keeps unchecked filler status distinct from a reviewed filler-only character', () => {
     const { appearances } = validateCatalog(pilot)
@@ -59,10 +49,7 @@ describe('invalid input', () => {
     ['duplicate hero', (d) => d.heroes.push(d.heroes[0])],
     ['duplicate edition', (d) => d.editions.push(d.editions[0])],
     ['duplicate work', (d) => d.works.push(d.works[0])],
-    [
-      'duplicate part across editions',
-      (d) => d.editions[1].parts.push(d.editions[0].parts[0]),
-    ],
+    ['duplicate part across editions', (d) => d.editions[1].parts.push(d.editions[0].parts[0])],
     ['duplicate appearance', (d) => d.appearances.push(d.appearances[0])],
     [
       'unknown edition',
@@ -88,10 +75,7 @@ describe('invalid input', () => {
         d.appearances[0].partId = 'naruto-manga-v1'
       },
     ],
-    [
-      'unapproved field',
-      (d) => Object.assign(d.heroes[0], { posterReference: 'donor' }),
-    ],
+    ['unapproved field', (d) => Object.assign(d.heroes[0], { posterReference: 'donor' })],
     [
       'empty name',
       (d) => {
@@ -116,10 +100,7 @@ describe('invalid input', () => {
         d.appearances[0].role = 'minor'
       },
     ],
-    [
-      'non-boolean filler status',
-      (d) => Object.assign(d.appearances[0], { fillerOnly: 'false' }),
-    ],
+    ['non-boolean filler status', (d) => Object.assign(d.appearances[0], { fillerOnly: 'false' })],
     [
       'invalid format',
       (d) => {
@@ -135,8 +116,7 @@ describe('invalid input', () => {
     ['invalid aliases', (d) => Object.assign(d.works[0], { aliases: 'hello' })],
     [
       'unknown portrait source',
-      (d) =>
-        Object.assign(d.heroes[0], { portrait: 'https://example.org/a.png' }),
+      (d) => Object.assign(d.heroes[0], { portrait: 'https://example.org/a.png' }),
     ],
   ]
   it.each(cases)('rejects %s', (_, edit) => {
