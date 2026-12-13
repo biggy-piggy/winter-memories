@@ -54,7 +54,25 @@ function transition(state: Snapshot, action: Action): Snapshot {
       const { workId } = action.session.filter
       const recent =
         workId === null ? state.recent : [workId, ...state.recent.filter((id) => id !== workId)]
-      return { ...state, session: action.session, recent }
+      const query = action.query?.trim()
+      const seenParts = { ...state.seenParts }
+      for (const [id, parts] of Object.entries(action.parts ?? {})) {
+        seenParts[id] = [...new Set([...(seenParts[id] ?? []), ...parts])]
+      }
+      const suspendedPick =
+        action.session.mode !== 'sort'
+          ? undefined
+          : state.session && state.session.mode !== 'sort'
+            ? { ...state.session, undo: null }
+            : state.suspendedPick
+      return {
+        ...state,
+        session: action.session,
+        suspendedPick,
+        recent,
+        seenParts,
+        history: query ? [query, ...state.history] : state.history,
+      }
     }
     case 'search': {
       const query = action.query.trim()
@@ -68,7 +86,9 @@ function transition(state: Snapshot, action: Action): Snapshot {
       return { ...state, seenParts: { ...state.seenParts, [editionId]: parts } }
     }
     case 'closeSession':
-      return state.session ? { ...state, session: null } : state
+      return state.session
+        ? { ...state, session: state.suspendedPick ?? null, suspendedPick: undefined }
+        : state
     case 'theme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme }
     case 'right':

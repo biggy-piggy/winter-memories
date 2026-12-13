@@ -69,8 +69,7 @@ export function HaremScreen({ catalog, snapshot, filter, onPick }: Props) {
   }
   async function sort() {
     const session = sessionFor(catalog, snapshot, pickDefaults(), 'sort')
-    await dispatch({ type: 'start', session })
-    if (useSession.getState().snapshot.session === session) onPick()
+    await dispatch({ type: 'start', session }, onPick)
   }
   return (
     <div className="page wm-collection">

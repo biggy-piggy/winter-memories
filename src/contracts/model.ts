@@ -74,13 +74,14 @@ export interface Snapshot {
   revision: number
   decisions: Record<Id, Decision>
   session: Session | null
+  suspendedPick?: Session
   history: string[]
   recent: Id[]
   theme: Theme
   seenParts: Record<Id, Id[]>
 }
 export type Action =
-  | { type: 'start'; session: Session }
+  | { type: 'start'; session: Session; query?: string; parts?: Record<Id, Id[]> }
   | { type: 'search'; query: string }
   | { type: 'theme'; theme: Theme }
   | { type: 'right' | 'left' | 'skip'; id: Id; entry: Entry; now: number }

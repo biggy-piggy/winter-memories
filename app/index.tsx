@@ -1,4 +1,1 @@
-import { Text } from 'react-native'
-export default function Screen() {
-  return <Text role="heading">Подбор</Text>
-}
+export { default } from '../src/features/pick/PickScreen'
