@@ -39,7 +39,8 @@ function claim(ids: Set<string>, id: string) {
 function media(value: unknown) {
   check(
     value === null ||
-      (typeof value === 'string' && /^\/catalog\/images\/[a-zA-Z0-9_-]+\.(png|webp|jpg)$/.test(value)),
+      (typeof value === 'string' &&
+        /^\/images\/(characters|covers)\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.webp\?v=[a-f0-9]{12}$/.test(value)),
     'unsupported image source',
   )
 }

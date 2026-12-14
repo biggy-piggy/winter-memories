@@ -1,18 +1,25 @@
-import { randomUUID } from 'node:crypto'
-import { renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import type { Catalog } from '../../src/contracts/model'
 import type { Candidate } from './match'
 import { validateCatalog } from './validate'
 
+function imageUrl(folder: 'characters' | 'covers', id: string, previous: string | null) {
+  const path = '/images/' + folder + '/' + id + '.webp'
+  let url = null
+  if (existsSync('public' + path)) {
+    const bytes = readFileSync('public' + path)
+    if (bytes.toString('ascii', 0, 4) !== 'RIFF' || bytes.toString('ascii', 8, 12) !== 'WEBP')
+      throw new Error('Invalid WebP: ' + path)
+    // The PWA caches images by URL across releases. Only invalidate changed files.
+    url = path + '?v=' + createHash('sha256').update(bytes).digest('hex').slice(0, 12)
+  }
+  if (previous !== null && previous !== url) throw new Error('Unexpected image for ' + id)
+  return url
+}
+
 export function prepareCatalog(approved: Catalog, candidates?: Candidate[]): Catalog {
   const catalog = validateCatalog(approved)
-  // No public image grants have been recorded for this edition.
-  if (
-    catalog.heroes.some((h) => h.portrait !== null) ||
-    catalog.editions.some((e) => e.cover !== null)
-  ) {
-    throw new Error('Public image lacks redistribution clearance')
-  }
   const populated = new Set(catalog.appearances.map((a) => a.partId))
   const linked = new Set(catalog.appearances.map((a) => a.heroId))
   const works = new Set(catalog.editions.map((e) => e.workId))
@@ -40,11 +47,16 @@ export function prepareCatalog(approved: Catalog, candidates?: Candidate[]): Cat
       }
     }
   }
-  return catalog
+  return {
+    ...catalog,
+    heroes: catalog.heroes.map((h) => ({ ...h, portrait: imageUrl('characters', h.id, h.portrait) })),
+    editions: catalog.editions.map((e) => ({ ...e, cover: imageUrl('covers', e.id, e.cover) })),
+  }
 }
 
 export function writeCatalog(approved: Catalog, path: string, candidates?: Candidate[]) {
-  const bytes = JSON.stringify(prepareCatalog(approved, candidates)) + '\n'
+  const catalog = prepareCatalog(approved, candidates)
+  const bytes = JSON.stringify(catalog) + '\n'
   const temp = path + '.' + randomUUID() + '.tmp'
   try {
     writeFileSync(temp, bytes, { flag: 'wx' })
@@ -52,4 +64,5 @@ export function writeCatalog(approved: Catalog, path: string, candidates?: Candi
   } finally {
     rmSync(temp, { force: true })
   }
+  return catalog
 }

@@ -34,6 +34,31 @@ test('Cyrillic heading and body fonts are bundled and landscape keeps search acc
 })
 test.describe('offline support', () => {
   test.use({ serviceWorkers: 'allow' })
+  test('serves bundled covers and keeps a viewed portrait available offline', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/')
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+    const title = page.getByRole('button', { name: 'Наруто', exact: true }).first()
+    const cover = title.locator('img')
+    await expect(cover).toHaveAttribute('src', /^\/images\/covers\/naruto-/)
+    await expect
+      .poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+    await title.click()
+    const portrait = page.getByTestId('current-hero').locator('img')
+    await expect(portrait).toHaveAttribute('src', /^\/images\/characters\/naruto-/)
+    const src = await portrait.getAttribute('src')
+    await page.waitForFunction(async (url) => !!(await caches.match(url)), src!)
+    await context.setOffline(true)
+    await page.reload()
+    await expect(portrait).toHaveAttribute('src', src!)
+    await expect
+      .poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+  })
+
   test('reload restores the collection after the service worker activates', async ({
     page,
     context,

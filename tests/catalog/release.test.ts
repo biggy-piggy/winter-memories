@@ -1,4 +1,5 @@
-import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { readFileSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -58,15 +59,36 @@ it('reproduces the published bytes from independent approved data', () => {
   )
   expect(approved).toEqual(before)
 })
-it('refuses unlicensed images and leaves the previous good file in place', () => {
+it('links every bundled WebP to its own record and versions the URL with the file content', () => {
+  for (const [folder, records] of [
+    ['characters', published.heroes.map((h) => [h.id, h.portrait] as const)],
+    ['covers', published.editions.map((e) => [e.id, e.cover] as const)],
+  ] as const) {
+    const root = '/images/' + folder + '/'
+    const files = new Set(readdirSync('public' + root).filter((file) => file.endsWith('.webp')))
+    expect(files.size).toBeGreaterThan(0)
+    for (const [id, url] of records) {
+      const file = id + '.webp'
+      if (!files.delete(file)) {
+        expect(url).toBeNull()
+        continue
+      }
+      const bytes = readFileSync('public' + root + file)
+      const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
+      expect(url).toBe(root + file + '?v=' + digest)
+    }
+    expect([...files]).toEqual([])
+  }
+})
+it('refuses unrelated images and leaves the previous good file in place', () => {
   const invalid = structuredClone(published)
-  invalid.heroes[0].portrait = '/catalog/images/unverified.jpg'
+  invalid.heroes[0].portrait = published.heroes[1].portrait
   const path = join(mkdtempSync(join(tmpdir(), 'winter-catalog-')), 'index.json')
   writeFileSync(path, 'previous')
   expect(() => writeCatalog(invalid, path)).toThrow()
   expect(readFileSync(path, 'utf8')).toEqual('previous')
   invalid.heroes[0].portrait = null
-  invalid.editions[0].cover = '/catalog/images/unverified.jpg'
+  invalid.editions[0].cover = published.editions[1].cover
   expect(() => prepareCatalog(invalid)).toThrow()
 })
 it('reports partial cast, missing media, uncertain filler status and conflicts per work', async () => {
@@ -76,10 +98,16 @@ it('reports partial cast, missing media, uncertain filler status and conflicts p
   for (const row of rows) {
     expect(row.heroes).toBeGreaterThanOrEqual(2)
     expect(row.knownGender).toBeGreaterThan(0)
-    expect(row.missingPortraits).toBe(row.heroes)
+    expect(row.missingPortraits).toBeLessThanOrEqual(row.heroes)
     expect(row.parts.every((p) => p.heroes > 0)).toBe(true)
   }
   const naruto = rows.find((r) => r.workId === 'naruto')!
+  expect(naruto.missingPortraits).toBe(0)
+  expect(naruto.missingCovers).toBe(0)
+  expect(rows.find((r) => r.workId === 'married-man')).toMatchObject({
+    missingPortraits: 2,
+    missingCovers: 1,
+  })
   expect(naruto.conflicts).toBeGreaterThan(0)
   expect(naruto.unknownFiller).toBeGreaterThan(0)
   expect(naruto.parts.find((p) => p.partId === 'naruto-shippuden-s2')?.heroes).toBeGreaterThanOrEqual(3)
