@@ -50,4 +50,4 @@ npm run preview
 - `npm run typecheck`, `npm run lint` и `npm test` запускают проверку типов, ESLint и Vitest.
 - `npm run e2e` проверяет сборку в Chromium и WebKit. Сначала установите браузеры командой `npx playwright install chromium webkit`, выполните `npm run build:web` и освободите порт 4173.
 
-[Лицензия MIT](LICENSE) относится к коду проекта. Портреты и обложки получены через [Shikimori](https://shikimori.io/). Права на изображения принадлежат их правообладателям.
+[Лицензия MIT](LICENSE) относится к коду проекта. Права на изображения принадлежат их правообладателям. [Источники изображений и обновление WebP](catalog/README.md#портреты-и-обложки).

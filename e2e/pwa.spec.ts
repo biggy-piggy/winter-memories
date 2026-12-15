@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { button, card, choose } from './helpers'
+
 test('installed app identity and icons survive an export', async ({ page, request }) => {
   await page.goto('/')
   const href = await page.locator('link[rel="manifest"]').getAttribute('href', { timeout: 3000 })
@@ -32,6 +34,41 @@ test('Cyrillic heading and body fonts are bundled and landscape keeps search acc
   expect(statuses).toEqual([true, true])
   await expect(page.getByRole('button', { name: 'Поиск', exact: true })).toBeVisible()
 })
+test('shows local covers and both manually sourced portraits without third-party requests', async ({
+  page,
+}) => {
+  const external: string[] = []
+  page.on('request', (request) => {
+    if (
+      request.resourceType() === 'image' &&
+      new URL(request.url()).origin !== new URL(page.url()).origin
+    )
+      external.push(request.url())
+  })
+  await page.goto('/')
+  const title = (name: string) => button(page, name).first()
+  for (const name of ['Клуб Яричин', 'Женатый мужчина']) {
+    const cover = title(name).locator('img')
+    await expect(cover).toHaveAttribute('src', /^\/images\/covers\//)
+    await expect
+      .poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(225)
+  }
+  await title('Женатый мужчина').click()
+  const portrait = card(page).locator('img')
+  async function nameOnCard() {
+    await expect(portrait).toHaveAttribute('src', /^\/images\/characters\/married-man-/)
+    await expect
+      .poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(225)
+    return portrait.getAttribute('alt')
+  }
+  const first = await nameOnCard()
+  await choose(page, 'Пропустить')
+  expect([first, await nameOnCard()].sort()).toEqual(['Им Уён', 'Ли Гом'])
+  expect(external).toEqual([])
+})
+
 test.describe('offline support', () => {
   test.use({ serviceWorkers: 'allow' })
   test('serves bundled covers and keeps a viewed portrait available offline', async ({

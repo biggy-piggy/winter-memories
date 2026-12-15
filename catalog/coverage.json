@@ -304,7 +304,7 @@
       "heroes": 5,
       "knownGender": 5,
       "missingPortraits": 0,
-      "missingCovers": 1,
+      "missingCovers": 0,
       "unknownFiller": 5,
       "conflicts": 0,
       "parts": [
@@ -510,8 +510,8 @@
       "title": "Женатый мужчина",
       "heroes": 2,
       "knownGender": 2,
-      "missingPortraits": 2,
-      "missingCovers": 1,
+      "missingPortraits": 0,
+      "missingCovers": 0,
       "unknownFiller": 0,
       "conflicts": 0,
       "parts": [

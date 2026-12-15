@@ -91,23 +91,18 @@ it('refuses unrelated images and leaves the previous good file in place', () => 
   invalid.editions[0].cover = published.editions[1].cover
   expect(() => prepareCatalog(invalid)).toThrow()
 })
-it('reports partial cast, missing media, uncertain filler status and conflicts per work', async () => {
+it('reports complete media coverage, uncertain filler status and conflicts per work', async () => {
   const candidates = matchEvidence(await collectEvidence(published.editions.map((e) => e.id)))
   const rows = catalogReport(published, candidates)
   expect(rows).toHaveLength(25)
   for (const row of rows) {
     expect(row.heroes).toBeGreaterThanOrEqual(2)
     expect(row.knownGender).toBeGreaterThan(0)
-    expect(row.missingPortraits).toBeLessThanOrEqual(row.heroes)
+    expect(row.missingPortraits, row.workId).toBe(0)
+    expect(row.missingCovers, row.workId).toBe(0)
     expect(row.parts.every((p) => p.heroes > 0)).toBe(true)
   }
   const naruto = rows.find((r) => r.workId === 'naruto')!
-  expect(naruto.missingPortraits).toBe(0)
-  expect(naruto.missingCovers).toBe(0)
-  expect(rows.find((r) => r.workId === 'married-man')).toMatchObject({
-    missingPortraits: 2,
-    missingCovers: 1,
-  })
   expect(naruto.conflicts).toBeGreaterThan(0)
   expect(naruto.unknownFiller).toBeGreaterThan(0)
   expect(naruto.parts.find((p) => p.partId === 'naruto-shippuden-s2')?.heroes).toBeGreaterThanOrEqual(3)

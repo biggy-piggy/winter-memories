@@ -13,7 +13,8 @@
     "preview": "node tools/preview.mjs",
     "e2e": "playwright test",
     "preview:personal": "PORT=4180 node tools/preview.mjs",
-    "media:sync": "node tools/sync-media.mjs && npm run catalog",
+    "media:sync": "node tools/sync-media.mjs",
+    "postmedia:sync": "npm run catalog",
     "prestart": "node tools/fonts.mjs",
     "prebuild:web": "node tools/fonts.mjs && npm run catalog",
     "catalog": "node --import tsx tools/catalog/build.ts"
